@@ -10,6 +10,7 @@ as the ANARI device:
   (progressive accumulation).
 - Frame time no longer grows with window size (depth-upload fix in VTK).
 - Builds against the current ANARI SDK (light-extension fix in VTK).
+- **No LOD decimation** while interacting, unless you turn it on.
 
 ## Build on a new machine
 
@@ -99,6 +100,17 @@ frame. Now:
 
 When ANARI is enabled and `ANARI_LIBRARY` isn't set, ParaView loaded `helide`.
 It now loads `barney`. If `ANARI_LIBRARY` is set, it still takes priority.
+
+### LOD decimation off by default (ParaView commit)
+
+Stock ParaView swaps in decimated geometry during interaction whenever the
+data exceeds the "LOD Threshold" (20 MB). There was no way to switch that off
+other than raising the threshold. Now there is a setting **Enable LOD**
+(Settings > Render View > Interactive Rendering Options; `EnableLOD` on
+`RenderViewSettings` in Python). It defaults to off, and while it is off the
+render view always renders full-resolution geometry, whatever the threshold.
+Turning it on restores the stock behavior, with "LOD Threshold" and the other
+LOD settings working as before.
 
 ### ANARI on by default (`ParaView-SiteSettings.json`)
 

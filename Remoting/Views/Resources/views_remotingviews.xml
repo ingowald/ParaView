@@ -132,6 +132,21 @@
                         property="RemoteRenderThreshold"/>
         </Hints>
       </DoubleVectorProperty>
+      <IntVectorProperty command="SetEnableLOD"
+                         default_values="0"
+                         name="EnableLOD"
+                         panel_visibility="never"
+                         number_of_elements="1">
+        <BooleanDomain name="bool" />
+        <Documentation>Enable LOD (decimated geometry) rendering during
+        interaction. When off, full-resolution geometry is always
+        rendered.</Documentation>
+        <Hints>
+          <PropertyLink group="settings"
+                        proxy="RenderViewSettings"
+                        property="EnableLOD"/>
+        </Hints>
+      </IntVectorProperty>
       <DoubleVectorProperty command="SetLODRenderingThreshold"
                             default_values="5"
                             name="LODThreshold"

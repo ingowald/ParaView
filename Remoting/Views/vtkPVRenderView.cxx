@@ -2305,7 +2305,10 @@ bool vtkPVRenderView::ShouldUseDistributedRendering(double geometry_size, bool u
 //----------------------------------------------------------------------------
 bool vtkPVRenderView::ShouldUseLODRendering(double geometry_size)
 {
-  // return false;
+  if (!this->EnableLOD)
+  {
+    return false;
+  }
   return this->LODRenderingThreshold <= geometry_size;
 }
 

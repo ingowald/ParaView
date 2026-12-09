@@ -261,6 +261,18 @@ public:
 
   ///@{
   /**
+   * Enable/disable LOD (decimated geometry) rendering during interaction.
+   * When disabled (the default), full-resolution geometry is always rendered,
+   * regardless of LODRenderingThreshold.
+   * \note CallOnAllProcesses
+   */
+  vtkSetMacro(EnableLOD, bool);
+  vtkGetMacro(EnableLOD, bool);
+  vtkBooleanMacro(EnableLOD, bool);
+  ///@}
+
+  ///@{
+  /**
    * Get/Set the LOD resolution. This affects the size of the grid used for
    * quadric clustering, for example. 1.0 implies maximum resolution while 0
    * implies minimum resolution.
@@ -1377,6 +1389,7 @@ protected:
   // In mega-bytes.
   double RemoteRenderingThreshold;
   double LODRenderingThreshold;
+  bool EnableLOD = false;
   vtkBoundingBox GeometryBounds;
 
   bool UseInteractiveRenderingForScreenshots;

@@ -500,6 +500,17 @@
         </Documentation>
       </IntVectorProperty>
 
+      <IntVectorProperty name="EnableLOD"
+                         label="Enable LOD"
+                         default_values="0"
+                         number_of_elements="1">
+        <BooleanDomain name="bool"/>
+        <Documentation>
+          Enable level-of-detail (decimated geometry) rendering while
+          interacting. When off, full-resolution geometry is always rendered.
+        </Documentation>
+      </IntVectorProperty>
+
       <DoubleVectorProperty name="LODThreshold"
                             label="LOD Threshold"
                             default_values="20.0"
@@ -510,6 +521,11 @@
           if possible, to speed renders when interacting. 0 implies the use of
           decimation for all interactive renders.
         </Documentation>
+        <Hints>
+          <PropertyWidgetDecorator type="EnableWidgetDecorator">
+            <Property name="EnableLOD" function="boolean"/>
+          </PropertyWidgetDecorator>
+        </Hints>
       </DoubleVectorProperty>
 
       <DoubleVectorProperty name="LODResolution"
@@ -770,6 +786,7 @@
       </PropertyGroup>
 
       <PropertyGroup label="Interactive Rendering Options">
+        <Property name="EnableLOD"/>
         <Property name="LODThreshold"/>
         <Property name="LODResolution"/>
         <Property name="NonInteractiveRenderDelay"/>

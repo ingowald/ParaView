@@ -1109,9 +1109,19 @@ public:
   int GetMaxFrames();
   ///@}
   /**
-   * Has OSPRay reached the max frames?
+   * Has OSPRay reached the max frames? When rendering with ANARI, returns true
+   * until ANARIAccumulationFrames frames have been rendered since the last
+   * render that was not part of this progressive refinement.
    */
   bool GetOSPRayContinueStreaming();
+  ///@{
+  /**
+   * Maximum number of frames to keep re-rendering with ANARI while nothing
+   * changes, so that the device can accumulate samples. 1 disables it.
+   */
+  void SetANARIAccumulationFrames(int);
+  int GetANARIAccumulationFrames();
+  ///@}
   ///@{
   /**
    * Controls whether to use image denoising to improve appearance.

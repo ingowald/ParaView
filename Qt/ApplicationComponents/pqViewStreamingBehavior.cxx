@@ -11,8 +11,21 @@
 #include "vtkCommand.h"
 #include "vtkPVView.h"
 #include "vtkRenderWindowInteractor.h"
+#include "vtkSMPropertyHelper.h"
 #include "vtkSMRenderViewProxy.h"
 #include "vtkSMSession.h"
+
+namespace
+{
+// True if the view renders with ANARI and wants progressive accumulation.
+bool viewWantsANARIAccumulation(vtkSMProxy* proxy)
+{
+  return proxy && proxy->GetProperty("EnableANARI") &&
+    vtkSMPropertyHelper(proxy, "EnableANARI").GetAsInt() != 0 &&
+    proxy->GetProperty("ANARIAccumulationFrames") &&
+    vtkSMPropertyHelper(proxy, "ANARIAccumulationFrames").GetAsInt() > 1;
+}
+}
 
 // #define PV_DEBUG_STREAMING
 #include "vtkPVStreamingMacros.h"
@@ -54,6 +67,22 @@ void pqViewStreamingBehavior::onViewAdded(pqView* view)
       vtkCommand::StartInteractionEvent, this, &pqViewStreamingBehavior::onStartInteractionEvent);
     rvProxy->GetInteractor()->AddObserver(
       vtkCommand::EndInteractionEvent, this, &pqViewStreamingBehavior::onEndInteractionEvent);
+
+    // With ANARI, keep re-rendering after every still render while nothing
+    // changes so the device can accumulate samples. This does not need the
+    // global streaming setting; the loop ends when
+    // vtkPVRenderView::GetOSPRayContinueStreaming() says it is done.
+    QObject::connect(view, &pqView::endRender, this,
+      [this, view]()
+      {
+        if (this->DisableAutomaticUpdates || this->DelayUpdate || this->Timer.isActive() ||
+          view != pqActiveObjects::instance().activeView() ||
+          !viewWantsANARIAccumulation(view->getProxy()))
+        {
+          return;
+        }
+        this->Timer.start(PQ_STREAMING_SHORT_INTERVAL);
+      });
   }
 }
 //-----------------------------------------------------------------------------
@@ -92,7 +121,9 @@ void pqViewStreamingBehavior::onEndInteractionEvent()
   }
   else
   {
-    if (vtkPVView::GetEnableStreaming())
+    pqView* view = pqActiveObjects::instance().activeView();
+    if (vtkPVView::GetEnableStreaming() ||
+      (view && !this->DisableAutomaticUpdates && viewWantsANARIAccumulation(view->getProxy())))
     {
       this->Timer.start(PQ_STREAMING_SHORT_INTERVAL);
       vtkStreamingStatusMacro("View interaction changed. Restart streaming loop.");
@@ -115,6 +146,13 @@ void pqViewStreamingBehavior::onTimeout()
 
     if (!rvProxy)
     {
+      return;
+    }
+
+    if (this->DelayUpdate && !vtkPVView::GetEnableStreaming())
+    {
+      // Only ANARI accumulation is running: don't poll while the user
+      // interacts; the still render at the end of the interaction restarts it.
       return;
     }
 

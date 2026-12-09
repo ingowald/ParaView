@@ -1556,6 +1556,25 @@
                                    values="1" />
         </Hints>
       </StringVectorProperty>
+      <IntVectorProperty name="ANARIAccumulationFrames"
+          label="ANARI Accumulation Frames"
+          command="SetANARIAccumulationFrames"
+          default_values="1024"
+          animateable="0"
+          number_of_elements="1">
+        <IntRangeDomain name="range" min="1" />
+        <Documentation>While the camera and scene do not change, keep
+        re-rendering with ANARI so that the device can accumulate samples, for
+        up to this many frames. Set to 1 to disable progressive
+        accumulation.</Documentation>
+        <Hints>
+          <PropertyWidgetDecorator type="ANARIHidingDecorator" />
+          <PropertyWidgetDecorator type="GenericDecorator"
+                                   mode="visibility"
+                                   property="EnableANARI"
+                                   values="1" />
+        </Hints>
+      </IntVectorProperty>
       <StringVectorProperty name="OSPRayRendererType"
           command="SetOSPRayRendererType"
           label="Back End"

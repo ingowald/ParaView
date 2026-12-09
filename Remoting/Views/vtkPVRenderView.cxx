@@ -116,6 +116,7 @@
 #include "vtkAnariPass.h"
 #include "vtkAnariRenderer.h"
 #include "vtkAnariSceneGraph.h"
+#include <algorithm>
 #include <anari/frontend/anari_enums.h>
 #endif
 
@@ -168,6 +169,10 @@ public:
 
   bool IsInAnari = false;
   vtkNew<vtkStringArray> ANARIRendererNames;
+  // progressive accumulation with ANARI (see GetOSPRayContinueStreaming)
+  int AnariAccumulationFrames = 1024;
+  int AnariFrameCount = 0;
+  bool InAnariRefinement = false;
 
   vtkNew<vtkFloatArray> ArrayHolder;
   vtkNew<vtkWindowToImageFilter> ZGrabber;
@@ -1702,6 +1707,15 @@ void vtkPVRenderView::Render(bool interactive, bool skip_rendering)
 
   vtkVLogScopeF(PARAVIEW_LOG_RENDERING_VERBOSITY(), "Render(interactive=%s, skip_rendering=%s)",
     (interactive ? "true" : "false"), (skip_rendering ? "true" : "false"));
+
+  // Any render that is not a progressive-refinement pass may have changed the
+  // camera or scene (which makes the ANARI device restart its accumulation), so
+  // restart counting accumulated frames.
+  if (interactive || !this->Internals->InAnariRefinement)
+  {
+    this->Internals->AnariFrameCount = 0;
+  }
+  this->Internals->InAnariRefinement = false;
 
   this->UpdateStereoProperties();
 
@@ -4269,6 +4283,19 @@ double vtkPVRenderView::GetLightScale()
 //----------------------------------------------------------------------------
 bool vtkPVRenderView::GetOSPRayContinueStreaming()
 {
+#if VTK_MODULE_ENABLE_VTK_RenderingAnari
+  if (this->Internals->IsInAnari)
+  {
+    // Ask for one more (still) render as long as the device has accumulated
+    // fewer than AnariAccumulationFrames frames; that render must not reset
+    // the count (see Render()).
+    this->Internals->AnariFrameCount++;
+    const bool keep_going =
+      this->Internals->AnariFrameCount < this->Internals->AnariAccumulationFrames;
+    this->Internals->InAnariRefinement = keep_going;
+    return keep_going;
+  }
+#endif
 #if VTK_MODULE_ENABLE_VTK_RenderingRayTracing
   if (!this->Internals->IsInOSPRay)
   {
@@ -4284,6 +4311,18 @@ bool vtkPVRenderView::GetOSPRayContinueStreaming()
 #else
   return false;
 #endif
+}
+
+//----------------------------------------------------------------------------
+void vtkPVRenderView::SetANARIAccumulationFrames(int v)
+{
+  this->Internals->AnariAccumulationFrames = std::max(1, v);
+}
+
+//----------------------------------------------------------------------------
+int vtkPVRenderView::GetANARIAccumulationFrames()
+{
+  return this->Internals->AnariAccumulationFrames;
 }
 
 //----------------------------------------------------------------------------

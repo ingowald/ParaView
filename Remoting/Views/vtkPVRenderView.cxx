@@ -3754,7 +3754,8 @@ void vtkPVRenderView::SetEnableANARI(bool v)
       }
       else
       {
-        this->SetANARILibrary("helide");
+        // This build defaults to Barney when ANARI_LIBRARY is not set.
+        this->SetANARILibrary("barney");
       }
     }
   }

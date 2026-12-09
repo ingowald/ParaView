@@ -1,0 +1,31 @@
+diff --git a/Rendering/ANARI/vtkAnariLightNode.cxx b/Rendering/ANARI/vtkAnariLightNode.cxx
+index 15e9af9c..65819f0c 100644
+--- a/Rendering/ANARI/vtkAnariLightNode.cxx
++++ b/Rendering/ANARI/vtkAnariLightNode.cxx
+@@ -330,7 +330,7 @@ void vtkAnariLightNode::Synchronize(bool prepass)
+         anari::setParameter(anariDevice, anariLight, "intensity", lightIntensity);
+ 
+         // The size of the point light
+-        if (anariExtensions.ANARI_KHR_AREA_LIGHTS)
++        if (anariExtensions.ANARI_KHR_LIGHT_POINT)
+         {
+           float radius = static_cast<float>(vtkAnariLightNode::GetRadius(light));
+           anari::setParameter(anariDevice, anariLight, "radius", radius);
+@@ -390,7 +390,7 @@ void vtkAnariLightNode::Synchronize(bool prepass)
+         static_cast<float>(vtkAnariLightNode::GetLightScale(light) * light->GetIntensity());
+       anari::setParameter(anariDevice, anariLight, "irradiance", irradiance);
+ 
+-      if (anariExtensions.ANARI_KHR_AREA_LIGHTS)
++      if (anariExtensions.ANARI_KHR_LIGHT_DIRECTIONAL)
+       {
+         float radius = static_cast<float>(vtkAnariLightNode::GetRadius(light));
+         // apparent size (angle in radians) of the light
+@@ -414,7 +414,7 @@ void vtkAnariLightNode::Synchronize(bool prepass)
+     // All light sources accept the following parameters
+     anari::setParameter(anariDevice, anariLight, "color", lightColor);
+ 
+-    if (anariExtensions.ANARI_KHR_AREA_LIGHTS)
++    if (anariExtensions.ANARI_KHR_LIGHT_PRIMARY_VISIBILITY)
+     {
+       bool isVisible = light->GetSwitch() ? true : false;
+       anari::setParameter(anariDevice, anariLight, "visible", isVisible);

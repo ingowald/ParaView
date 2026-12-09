@@ -1,0 +1,18 @@
+diff --git a/Rendering/ANARI/vtkAnariPass.cxx b/Rendering/ANARI/vtkAnariPass.cxx
+index cd78c5e1..4c877d9e 100644
+--- a/Rendering/ANARI/vtkAnariPass.cxx
++++ b/Rendering/ANARI/vtkAnariPass.cxx
+@@ -155,8 +155,11 @@ void vtkAnariPassInternals::Render(const vtkRenderState* s)
+ 
+   this->ColorTexture->Create2DFromRaw(viewportWidth, viewportHeight, 4, VTK_UNSIGNED_CHAR,
+     const_cast<unsigned char*>(sceneGraph->GetBuffer()));
+-  this->DepthTexture->CreateDepthFromRaw(viewportWidth, viewportHeight, vtkTextureObject::Float32,
+-    VTK_FLOAT, const_cast<float*>(sceneGraph->GetZBuffer()));
++  // Upload depth as a plain R32F color texture: the shader only reads .r to
++  // write gl_FragDepth, and uploading into a GL depth format makes the driver
++  // convert on the CPU (~90% of frame time at 1024x768).
++  this->DepthTexture->Create2DFromRaw(viewportWidth, viewportHeight, 1, VTK_FLOAT,
++    const_cast<float*>(sceneGraph->GetZBuffer()));
+ 
+   this->ColorTexture->Activate();
+   this->DepthTexture->Activate();

@@ -1,3 +1,9 @@
+> **ingowald/paraview `master` is not upstream ParaView:** it is ParaView
+> v6.2.1 with ANARI enabled by default and fixes for rendering with
+> [Barney](https://github.com/ingowald/barney). See
+> [anari-barney/README.md](anari-barney/README.md) for how to build it, why
+> it's launched through XWayland (`QT_QPA_PLATFORM=xcb`), and what was changed.
+
 ![ParaView](Utilities/Doxygen/images/paraview-logo-small.png)
 
 Introduction
